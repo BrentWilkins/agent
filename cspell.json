@@ -1,0 +1,17 @@
+{
+    "version": "0.2",
+    "ignorePaths": [],
+    "dictionaryDefinitions": [],
+    "dictionaries": [],
+    "words": [
+        "debugpy",
+        "deepseek",
+        "dotenv",
+        "OPENROUTER",
+        "Referer",
+        "timespec",
+        "venv"
+    ],
+    "ignoreWords": [],
+    "import": []
+}
