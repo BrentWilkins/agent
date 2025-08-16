@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-import docker
 import sys
 
+import docker
 from docker import APIClient
 
 try:
@@ -23,13 +23,13 @@ def check_docker():
 
         # Get Docker version
         version = client.version()
-        print(f'Docker Version: {version.get('Version')} (API {version.get('ApiVersion')})')
+        print(f'Docker Version: {version.get("Version")} (API {version.get("ApiVersion")})')
 
         # List running containers
         containers = client.containers()
         print(f'Running Containers: {len(containers)}')
         for c in containers:
-            print(f' - {c.name} ({c.image.tags[0] if c.image.tags else 'untagged'})')
+            print(f' - {c.name} ({c.image.tags[0] if c.image.tags else "untagged"})')
 
     except docker.errors.DockerException as e:
         print('Docker error:', e)
@@ -37,6 +37,7 @@ def check_docker():
     except Exception as e:
         print('Unexpected error:', e)
         sys.exit(1)
+
 
 if __name__ == '__main__':
     check_docker()

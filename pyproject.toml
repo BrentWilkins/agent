@@ -1,23 +1,236 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
-name = "my-agent"
+name = "agent"
 version = "0.1.0"
-description = "Add your description here"
+description = "A CLI agent for automating tasks"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.13, <3.14"
+authors = [
+    {name = "Brent Wilkins", email = "brent.wilkins@gmail.com"},
+]
+keywords = ["pypi", "package", "agent", "llm"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+]
 dependencies = [
     "docker>=7.1.0",
     "python-dotenv>=1.1.1",
-    "requests>=2.32.4",
     "requests-unixsocket>=0.4.1",
-    "typer[all]>=0.16.0",
+    "requests>=2.32.4",
     "rich>=14.1.0",
-]
-
-[dependency-groups]
-dev = [
-    "debugpy>=1.8.16",
-    "ipython>=9.4.0",
+    "typer>=0.16.0",
 ]
 
 [project.scripts]
-agent = "main:main"
+agent = "agent.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["agent"]
+
+# ==================================================================================
+# Ruff Configuration - Code Linting and Formatting
+# ==================================================================================
+[tool.ruff]
+target-version = "py313"
+line-length = 140
+src = ["agent", "tests"]
+extend-exclude = [
+    ".git",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".venv",
+    "__pycache__",
+    "build",
+    "dist",
+    "node_modules",
+]
+
+[tool.ruff.lint]
+# Enable comprehensive rule sets
+select = [
+    # Pyflakes
+    "F",     # pyflakes (undefined names, unused imports)
+    # pycodestyle
+    "E",     # pycodestyle errors
+    "W",     # pycodestyle warnings
+    # pydocstyle
+    "D",     # pydocstyle (docstring conventions)
+    # pyupgrade
+    "UP",    # pyupgrade (modern Python syntax)
+    # flake8 plugins
+    "B",     # flake8-bugbear (common bugs)
+    "C4",    # flake8-comprehensions
+    "I",     # isort (import sorting)
+    "N",     # pep8-naming
+    "T20",   # flake8-print (no print statements)
+    "ARG",   # flake8-unused-arguments
+    "ASYNC", # flake8-async (async/await issues)
+    "SIM",   # flake8-simplify
+    "PL",    # pylint
+    "RUF",   # Ruff-specific rules
+]
+
+ignore = [
+    # Docstring style conflicts
+    "D203",  # one-blank-line-before-class (conflicts with D211)
+    "D213",  # multi-line-docstring-summary-second-line (conflicts with D212)
+    # Allow some flexibility
+    "PLR0913",  # too-many-arguments
+    "PLR2004",  # magic-value-comparison
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Test files can have different rules
+"tests/**/*.py" = [
+    "D100",  # Missing docstring in public module
+    "D103",  # Missing docstring in public function
+    "ARG001", # Unused function argument (common in fixtures)
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["agent"]
+known-third-party = ["docker", "typer", "rich", "requests", "pytest"]
+section-order = [
+    "future",
+    "standard-library",
+    "third-party",
+    "first-party",
+    "local-folder",
+]
+split-on-trailing-comma = true
+force-sort-within-sections = true
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"  # Use Google docstring style
+
+[tool.ruff.format]
+# Respect magic trailing comma
+skip-magic-trailing-comma = false
+# Use single quotes for strings, except docstrings
+quote-style = "single"
+# Enable preview mode to access newer features
+preview = true
+# Format code examples in docstrings
+docstring-code-format = true
+indent-style = "space"
+line-ending = "auto"
+
+# ==================================================================================
+# MyPy Configuration - Static Type Checking
+# ==================================================================================
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+disallow_any_generics = true
+disallow_subclassing_any = true
+disallow_untyped_calls = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_unreachable = true
+no_implicit_reexport = true
+strict_equality = true
+explicit_package_bases = true
+
+# Allow some flexibility for external libraries
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_untyped_decorators = false
+
+# ==================================================================================
+# Pytest Configuration - Testing Framework
+# ==================================================================================
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*", "*Tests"]
+python_functions = ["test_*"]
+
+# Test execution options
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--verbose",
+    "--tb=short",
+    "--color=yes",
+    "--showlocals",
+    "--durations=10",  # Show 10 slowest tests
+]
+
+# Test markers for categorization
+markers = [
+    "unit: Unit tests (fast, isolated)",
+    "integration: Integration tests (slower, with external dependencies)",
+    "e2e: End-to-end tests (slowest, full system)",
+    "slow: Slow tests (can be skipped with -m 'not slow')",
+    "asyncio: Async tests",
+]
+
+# Async test configuration
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+# Timeout configuration (requires pytest-timeout plugin)
+# timeout = 300
+# timeout_method = "thread"
+
+# Warning filters
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+    "ignore::pytest.PytestUnraisableExceptionWarning",
+]
+
+# ==================================================================================
+# Bandit Configuration - Security Linting
+# ==================================================================================
+[tool.bandit]
+exclude_dirs = ["tests", "build", "dist"]
+skips = [
+    "B101",  # assert_used - we might use asserts in tests
+]
+
+[tool.bandit.assert_used]
+skips = ["**/test_*.py", "**/tests.py"]
+
+[dependency-groups]
+# Development dependencies
+dev = [
+    # Testing
+    "pytest>=8.4.1",
+    "pytest-asyncio>=0.23.8",
+
+    # Code quality
+    "mypy>=1.10.0",
+    "ruff>=0.12.7",
+    "pre-commit>=3.7.1",
+
+    # Type stubs
+    "types-requests>=2.32.0",
+
+    # Security
+    "pip-audit>=2.7.0",
+    "bandit[toml]>=1.8.6",
+
+    # Development tools
+    "debugpy>=1.8.16",
+    "ipython>=9.4.0",
+]
